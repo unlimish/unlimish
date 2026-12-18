@@ -1,0 +1,18 @@
+{
+  "_usage": "README の画像の中身。直して main に push すると Actions（.github/workflows/readme.yml）が assets/ の画像と README.md の目印の間を作り直す。画像の中の字は英数字と一部の記号だけ（readme/glyphs.json にある字）",
+  "user": "unlimish",
+  "owners": ["unlimish"],
+  "name": "unlimish",
+  "site": "https://unlimi.sh",
+  "tagline": [],
+  "palette": [
+    ["telemagenta", "#cf3177"],
+    ["light-coral", "#ef767a"],
+    ["dark-turquoise", "#25ced1"],
+    ["green-sheen", "#6fbaa2"],
+    ["alabaster", "#e8ebe4"]
+  ],
+  "toolbox": [
+    ["Editor", "Vim, VS Code, Markdown"]
+  ]
+}
