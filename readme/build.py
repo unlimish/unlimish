@@ -26,10 +26,10 @@ GH = None
 # 地と字は alabaster（#e8ebe4）の緑みのある灰を軸に、差し色はテーマカラー
 THEMES = {
     'dark': dict(paper='#0e100f', card='#171a18', muted='#222623', fg=PAL['alabaster'], label='#c8ccc4', subtle='#91958d',
-                 line='#232724', strong='#2f3430', accent=PAL['telemagenta'],
+                 line='#232724', strong='#2f3430', accent=PAL['telemagenta'], logo='#ffffff',
                  tones=[PAL['telemagenta'], PAL['light-coral'], PAL['dark-turquoise'], PAL['green-sheen'], PAL['alabaster']]),
     'light': dict(paper=PAL['alabaster'], card='#dfe3da', muted='#d3d8cf', fg='#181a17', label='#454943', subtle='#5f635c',
-                  line='#d2d6cd', strong='#bcc1b8', accent=PAL['telemagenta'],
+                  line='#d2d6cd', strong='#bcc1b8', accent=PAL['telemagenta'], logo='#181a17',
                   tones=[PAL['telemagenta'], PAL['light-coral'], '#1fb3b6', PAL['green-sheen'], '#8d9189']),
 }
 GROW = ('@keyframes gy{from{transform:scaleY(0)}}@keyframes gx{from{transform:scaleX(0)}}@keyframes fi{from{opacity:0}}'
@@ -249,11 +249,25 @@ def wordmark(s, x, y_top, width, fill, cls=None):
     return base
 
 
+LOGO = open(os.path.join(HERE, 'logo.svg'), encoding='utf-8').read()
+
+
+def logo(s, x, y, width, fill, cls=None):
+    """unlimi.sh のロゴ（readme/logo.svg、単色）を width の幅で置く。下端を返す"""
+    vb = [float(v) for v in re.search(r'viewBox="([^"]+)"', LOGO)[1].split()]
+    h = width * vb[3] / vb[2]
+    inner = re.sub(r'<!--.*?-->', '', LOGO.split('>', 1)[1].rsplit('</svg>', 1)[0], flags=re.S)
+    c = f' class="{cls}"' if cls else ''
+    s.add(f'<svg{c} x="{x}" y="{y}" width="{width}" height="{h:.1f}" viewBox="{" ".join(f"{v:g}" for v in vb)}">'
+          f'<g fill="{fill}">{inner.strip()}</g></svg>')
+    return y + h
+
+
 def band_hero(theme):
     c = THEMES[theme]; tag = CONTENT['tagline']; pal = CONTENT['palette']
     s = Svg(3000, theme, CONTENT['name'] + (' — ' + ' / '.join(tag) if tag else '')); s.motion = True
-    y = wordmark(s, 26, 48, W - 52, c['fg'], cls='fi')
-    y += 44; s.rule(y, strong=True)
+    y = logo(s, 32, 56, W - 64, c['logo'], cls='fi')
+    y += 48; s.rule(y, strong=True)
     # テーマカラーの帯：左から順に伸びる。名前と色の値を下に
     gap, n = 8, len(pal); bw = (W - 64 - gap * (n - 1)) / n
     for i, (name, hexv) in enumerate(pal):
