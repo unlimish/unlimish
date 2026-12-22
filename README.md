@@ -13,7 +13,7 @@
 <!-- works:end -->
 
 <!-- github:start -->
-<a href="https://github.com/unlimish"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/github-dark.svg"><img src="assets/github-light.svg" width="100%" alt="GitHub — Contributions in the last year: 725 / Top languages by commit: C 48.5%, JavaScript 20.2%, Kotlin 14.1%, Python 9.0%, HTML 8.1% / Stats: Commits 1,116 (Own repos 1,005, Other repos 111); Pull requests 36 (Merged 29, Open 1, Closed 6); Issues 47 (Closed 23, Open 24); Stars 37 (x2vx-android 21, rockbox-nwa30 4, mina_rau 3, 7 others 9); Repositories 90 (Sources 47, Forks 43)"></picture></a>
+<a href="https://github.com/unlimish"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/github-dark.svg"><img src="assets/github-light.svg" width="100%" alt="GitHub — Contributions in the last year: 764 / Top languages by commit: C 46.5%, JavaScript 19.4%, Kotlin 13.5%, HTML 12.0%, Python 8.6% / Stats: Commits 1,131 (Own repos 1,020, Other repos 111); Pull requests 36 (Merged 29, Open 1, Closed 6); Issues 47 (Closed 23, Open 24); Stars 37 (x2vx-android 21, rockbox-nwa30 4, mina_rau 3, 7 others 9); Repositories 90 (Sources 47, Forks 43)"></picture></a>
 <!-- github:end -->
 
 <!-- toolbox:start -->
