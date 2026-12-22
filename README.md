@@ -3,9 +3,13 @@
 <!-- hero:end -->
 
 <!-- projects:start -->
+<a href="https://github.com/unlimish?tab=repositories"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/projects-dark.svg"><img src="assets/projects-light.svg" width="100%" alt="Projects"></picture></a>
+<a href="https://github.com/unlimish/x2vx-android"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/project-1-dark.svg"><img src="assets/project-1-light.svg" width="50%" alt="x2vx-android — Share X, TikTok, Bluesky and Reddit links as embed-friendly ones (Kotlin), 21 stars"></picture></a><a href="https://github.com/unlimish/rockbox-nwa30"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/project-2-dark.svg"><img src="assets/project-2-light.svg" width="50%" alt="rockbox-nwa30 — Unofficial Rockbox port to the Sony NW-A30 (C), 4 stars"></picture></a><a href="https://github.com/unlimish/ir-dash"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/project-3-dark.svg"><img src="assets/project-3-light.svg" width="50%" alt="ir-dash — iRacing telemetry dashboards (HTML), 1 star"></picture></a><a href="https://github.com/unlimish/mina_rau"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/project-4-dark.svg"><img src="assets/project-4-light.svg" width="50%" alt="mina_rau — Minato and Rau&#x27;s novel game (Ren&#x27;Py), 3 stars"></picture></a>
 <!-- projects:end -->
 
 <!-- works:start -->
+<a href="https://unlimi.sh"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/works-dark.svg"><img src="assets/works-light.svg" width="100%" alt="Works"></picture></a>
+<a href="https://unlimi.sh/save-save/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/work-1-dark.svg"><img src="assets/work-1-light.svg" width="50%" alt="save-save — Laser-cut acrylic"></picture></a><a href="https://unlimi.sh/meme-stratum/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/work-2-dark.svg"><img src="assets/work-2-light.svg" width="50%" alt="Meme Stratum — Three.js installation"></picture></a><a href="https://unlimi.sh/tau-dash/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/work-3-dark.svg"><img src="assets/work-3-light.svg" width="50%" alt="TAU Dash — RP2040 handheld game"></picture></a><a href="https://unlimi.sh/web3-dao/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/work-4-dark.svg"><img src="assets/work-4-light.svg" width="50%" alt="Web3 DAO Platform — UI/UX design"></picture></a>
 <!-- works:end -->
 
 <!-- github:start -->
@@ -13,7 +17,7 @@
 <!-- github:end -->
 
 <!-- toolbox:start -->
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/toolbox-dark.svg"><img src="assets/toolbox-light.svg" width="100%" alt="Toolbox — Editor: Vim, VS Code, Markdown"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/toolbox-dark.svg"><img src="assets/toolbox-light.svg" width="100%" alt="Toolbox — Dev: C, C#, Rust, Go, TypeScript, Node.js, React, Next.js, Vue, Gatsby, Tailwind CSS, WebAssembly, Docker / Design: After Effects, Premiere Pro, Illustrator, Photoshop, Figma, Blender, Unity, Unreal Engine / Editor: Vim, VS Code, Markdown"></picture>
 <!-- toolbox:end -->
 
 <p align="center">
