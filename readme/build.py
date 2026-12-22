@@ -9,7 +9,7 @@ Actions では GITHUB_TOKEN を API に付ける。言語の割合は GraphQL �
 Python の標準ライブラリだけで動く。字は readme/glyphs.json の輪郭（Geist・Geist Mono、OFL）を埋め込むので、
 見る人の環境にフォントがなくても同じに見える。画像はすべて確かめてから書き換える。途中で止まれば何も変えない。
 """
-import argparse, datetime, html, json, os, re, subprocess, sys, unicodedata
+import argparse, base64, datetime, html, json, os, re, subprocess, sys, unicodedata
 import xml.etree.ElementTree as ET
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -20,6 +20,7 @@ GLYPHS = json.load(open(os.path.join(HERE, 'glyphs.json'), encoding='utf-8'))
 USER, OWNERS = CONTENT['user'], CONTENT['owners']
 PAL = dict(CONTENT['palette'])
 MAX_BYTES = 80_000
+MAX_WORK_BYTES = 200_000  # 作品のタイルは画像を埋め込むので別枠
 W = 840  # SVG の幅。スマホ（約 340px）では 0.4 倍になるので、字は 26 以上にする
 GH = None
 
@@ -61,6 +62,15 @@ def get(url, body=None):
 
 def api(path):
     return json.loads(get('https://api.github.com/' + path))
+
+
+def pages(path):
+    """一覧を最後のページまで読む（path は per_page=100 を含む）"""
+    out, n = [], 1
+    while True:
+        got = api(f'{path}&page={n}'); out += got
+        if len(got) < 100: return out
+        n += 1
 
 
 def graphql(query, **variables):
@@ -117,12 +127,13 @@ def stats():
     repos = []
     for o in OWNERS:
         kind = 'users' if o == USER else 'orgs'
-        repos += [dict(owner=o, name=r['name'], stars=r['stargazers_count'], fork=r['fork'])
-                  for r in api(f'{kind}/{o}/repos?per_page=100&type=owner') if not r['private']]
+        repos += [dict(owner=o, name=r['name'], stars=r['stargazers_count'], fork=r['fork'], lang=r['language'])
+                  for r in pages(f'{kind}/{o}/repos?per_page=100&type=owner') if not r['private']]
     src = [r for r in repos if not r['fork']]
     stars = sorted([r for r in src if r['stars']], key=lambda r: (-r['stars'], r['name']))
     by_owner = [[o, sum(1 for r in src if r['owner'] == o)] for o in OWNERS]
     return dict(
+        list=[r for r in repos if r['owner'] == USER],  # Projects のスター数と言語に使う
         commits=dict(total=commits, parts=[['Own repos', commits_own], ['Other repos', commits - commits_own]]),
         prs=dict(total=pr, parts=[['Merged', merged], ['Open', pr_open], ['Closed', pr - merged - pr_open]]),
         issues=dict(total=iss, parts=[['Closed', iss - iss_open], ['Open', iss_open]]),
@@ -160,7 +171,8 @@ def safe(text):
 
 
 class Svg:
-    def __init__(s, h, theme, label, w=W):
+    def __init__(s, h, theme, label, w=W, bg=True):
+        s.bg = bg  # False なら地を敷かない（タイル用）
         s.h, s.w, s.c, s.label = h, w, THEMES[theme], label
         s.defs, s.body, s.motion = {}, [], False
 
@@ -196,7 +208,7 @@ class Svg:
         css = f'<style>@media (prefers-reduced-motion:no-preference){{{GROW}}}</style>' if s.motion else ''
         return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{s.w}" height="{s.h}" viewBox="0 0 {s.w} {s.h}" role="img" '
                 f'aria-label="{html.escape(s.label)}">{css}<defs>{defs}</defs>'
-                f'<rect width="{s.w}" height="{s.h}" rx="2" fill="{s.c["paper"]}"/>' + ''.join(s.body) + '</svg>\n')
+                + (f'<rect width="{s.w}" height="{s.h}" rx="2" fill="{s.c["paper"]}"/>' if s.bg else '') + ''.join(s.body) + '</svg>\n')
 
 
 def anim(cls, delay):
@@ -390,6 +402,75 @@ def band_github(theme):
     return s
 
 
+# ---- Projects・Works ----
+TW = W // 2  # タイルは 2 枚ずつ隙間なく並べ、溝は画像の中に取る
+
+
+def band_head(theme, title, meta):
+    s = Svg(136, theme, title); sec_head(s, 40, title, meta)
+    return s
+
+
+def tile_base(theme, h, side, label):
+    """タイルの地。(Svg, カードの左端, 右端) を返す"""
+    s = Svg(h, theme, label, w=TW, bg=False)
+    x0, x1 = (0, TW - 4) if side == 'left' else (4, TW)
+    s.add(f'<clipPath id="card"><rect x="{x0}" width="{x1 - x0}" height="{h}" rx="2"/></clipPath>'
+          f'<rect x="{x0}" width="{x1 - x0}" height="{h}" rx="2" fill="{s.c["card"]}"/>')
+    return s, x0, x1
+
+
+def fit_text(s, text, x, y, size, maxw, fill):
+    """枠に収まらない名前は縮める"""
+    k = maxw / s.width(text, size, wt=500, ls=-.02)
+    s.text(text, x, y, size * min(1, k), fill, wt=500, ls=-.02)
+
+
+def project_info(p):
+    """(言語, スター数)。公開リポジトリの一覧にないもの（改名など）は止める"""
+    for r in GH['stats']['list']:
+        if r['name'] == p['repo']: return r['lang'] or '', r['stars']
+    raise Stop(f"projects のリポジトリが公開の一覧にありません: {p['repo']}")
+
+
+def star(x, y, size, fill):
+    pts = [(12, 2), (15.1, 8.6), (22, 9.5), (16.9, 14.4), (18.2, 21.5), (12, 18), (5.8, 21.5), (7.1, 14.4), (2, 9.5), (8.9, 8.6)]
+    return f'<path transform="translate({x:.1f} {y:.1f}) scale({size / 24:g})" fill="{fill}" d="M{"L".join(f"{a} {b}" for a, b in pts)}Z"/>'
+
+
+def tile_project(theme, i, p):
+    lang, stars = project_info(p); c = THEMES[theme]
+    s, x0, x1 = tile_base(theme, 264, 'right' if i % 2 else 'left', alt_project(p))
+    s.add(f'<rect x="{x0}" width="{x1 - x0}" height="6" fill="{c["tones"][i % 4]}" clip-path="url(#card)"/>')
+    fit_text(s, p['repo'], x0 + 28, 66, 40, x1 - x0 - 56, c['fg'])
+    lines = wrap(s, p['desc'], 26, x1 - x0 - 56, ' ')
+    if len(lines) > 3: raise Stop(f"projects の desc が長すぎます（3 行まで）: {p['repo']}")
+    for j, t in enumerate(lines): s.text(t, x0 + 28, 112 + j * 36, 26, c['label'])
+    s.text(safe(lang), x0 + 28, 236, 26, c['subtle'], fam='mono')
+    if stars:
+        num = f'{stars:,}'; w = s.width(num, 26, 'mono')
+        s.text(num, x1 - 28, 236, 26, c['fg'], fam='mono', anchor='end')
+        s.add(star(x1 - 28 - w - 32, 215, 24, c['accent']))
+    return s
+
+
+def tile_work(theme, i, k):
+    c = THEMES[theme]; s, x0, x1 = tile_base(theme, 352, 'right' if i % 2 else 'left', alt_work(k))
+    data = base64.b64encode(open(os.path.join(HERE, 'works', k['slug'] + '.jpg'), 'rb').read()).decode()
+    s.add(f'<image x="{x0}" width="{x1 - x0}" height="234" preserveAspectRatio="xMidYMid slice" clip-path="url(#card)" href="data:image/jpeg;base64,{data}"/>')
+    s.text(k['category'], x0 + 28, 280, 26, c['subtle'])
+    fit_text(s, k['name'], x0 + 28, 324, 36, x1 - x0 - 56, c['fg'])
+    return s
+
+
+def alt_project(p):
+    lang, stars = project_info(p)
+    return f"{p['repo']} — {p['desc']}" + (f' ({lang})' if lang else '') + (f', {stars:,} star' + ('s' if stars != 1 else '') if stars else '')
+
+
+def alt_work(k): return f"{k['name']} — {k['category']}"
+
+
 # ---- Toolbox ----
 def band_toolbox(theme):
     c = THEMES[theme]; rows = CONTENT['toolbox']; probe = Svg(1, theme, '')
@@ -410,21 +491,30 @@ def images():
     out = {}
     for t in THEMES:
         out[f'hero-{t}.svg'] = band_hero(t)
+        out[f'projects-{t}.svg'] = band_head(t, 'Projects', f'@{USER}')
+        for i, p in enumerate(CONTENT['projects']): out[f'project-{i + 1}-{t}.svg'] = tile_project(t, i, p)
+        out[f'works-{t}.svg'] = band_head(t, 'Works', host(CONTENT['site']))
+        for i, k in enumerate(CONTENT['works']): out[f'work-{i + 1}-{t}.svg'] = tile_work(t, i, k)
         out[f'github-{t}.svg'] = band_github(t)
         if CONTENT['toolbox']: out[f'toolbox-{t}.svg'] = band_toolbox(t)
         out[f'footer-{t}.svg'] = band_footer(t)
     return {k: v.svg() for k, v in out.items()}
 
 
-def pic(base, alt, href=None):
+def pic(base, alt, href=None, width='100%'):
     p = (f'<picture><source media="(prefers-color-scheme: dark)" srcset="assets/{base}-dark.svg">'
-         f'<img src="assets/{base}-light.svg" width="100%" alt="{html.escape(alt)}"></picture>')
+         f'<img src="assets/{base}-light.svg" width="{width}" alt="{html.escape(alt)}"></picture>')
     return f'<a href="{href}">{p}</a>' if href else p
 
 
 def blocks():
     tb = CONTENT['toolbox']
+    # 2 枚ずつ並べるので、タイルの間に空白や改行を入れない（50% + 50% を超えて折り返す）
+    projects = ''.join(pic(f'project-{i + 1}', alt_project(p), f"https://github.com/{USER}/{p['repo']}", '50%') for i, p in enumerate(CONTENT['projects']))
+    works = ''.join(pic(f'work-{i + 1}', alt_work(k), f"{CONTENT['site']}/{k['slug']}/", '50%') for i, k in enumerate(CONTENT['works']))
     return dict(
+        projects=pic('projects', 'Projects', f'https://github.com/{USER}?tab=repositories') + '\n' + projects,
+        works=pic('works', 'Works', CONTENT['site']) + '\n' + works,
         hero=pic('hero', CONTENT['name'] + ' — ' + ', '.join(f'{n} {h}' for n, h in CONTENT['palette']), CONTENT['site']),
         github=pic('github', 'GitHub — ' + ' / '.join(alt_github()), f'https://github.com/{USER}'),
         toolbox=pic('toolbox', 'Toolbox — ' + ' / '.join(f'{k}: {v}' for k, v in tb)) if tb else '',
@@ -453,7 +543,8 @@ def main():
         readme_path = os.path.join(ROOT, 'README.md')
         readme = fill(open(readme_path, encoding='utf-8').read(), blocks())
         for name, text in svgs.items():
-            if len(text.encode()) > MAX_BYTES: raise Stop(f'{name} が {MAX_BYTES:,} バイトを超えました')
+            limit = MAX_WORK_BYTES if name.startswith('work-') else MAX_BYTES
+            if len(text.encode()) > limit: raise Stop(f'{name} が {limit:,} バイトを超えました')
             ET.fromstring(text)
     except Stop as e:
         sys.exit(f'止めました（何も変えていません）: {e}')

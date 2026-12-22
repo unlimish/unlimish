@@ -1,5 +1,5 @@
 {
-  "_usage": "README の画像の中身。直して main に push すると Actions（.github/workflows/readme.yml）が assets/ の画像と README.md の目印の間を作り直す。画像の中の字は英数字と一部の記号だけ（readme/glyphs.json にある字）",
+  "_usage": "README の画像の中身。直して main に push すると Actions（.github/workflows/readme.yml）が assets/ の画像と README.md の目印の間を作り直す。画像の中の字は英数字と一部の記号だけ（readme/glyphs.json にある字）。projects のスター数と言語は GitHub から取る。works の画像は readme/works/<slug>.jpg（832x468）、リンク先は <site>/<slug>/",
   "user": "unlimish",
   "owners": ["unlimish"],
   "name": "unlimish",
@@ -12,7 +12,21 @@
     ["green-sheen", "#6fbaa2"],
     ["alabaster", "#e8ebe4"]
   ],
+  "projects": [
+    {"repo": "x2vx-android", "desc": "Share X, TikTok, Bluesky and Reddit links as embed-friendly ones"},
+    {"repo": "rockbox-nwa30", "desc": "Unofficial Rockbox port to the Sony NW-A30"},
+    {"repo": "ir-dash", "desc": "iRacing telemetry dashboards"},
+    {"repo": "mina_rau", "desc": "Minato and Rau's novel game"}
+  ],
+  "works": [
+    {"slug": "save-save", "name": "save-save", "category": "Laser-cut acrylic"},
+    {"slug": "meme-stratum", "name": "Meme Stratum", "category": "Three.js installation"},
+    {"slug": "tau-dash", "name": "TAU Dash", "category": "RP2040 handheld game"},
+    {"slug": "web3-dao", "name": "Web3 DAO Platform", "category": "UI/UX design"}
+  ],
   "toolbox": [
+    ["Dev", "C, C#, Rust, Go, TypeScript, Node.js, React, Next.js, Vue, Gatsby, Tailwind CSS, WebAssembly, Docker"],
+    ["Design", "After Effects, Premiere Pro, Illustrator, Photoshop, Figma, Blender, Unity, Unreal Engine"],
     ["Editor", "Vim, VS Code, Markdown"]
   ]
 }
